@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - GS KIBENGA Library System</title>
+    <link rel="stylesheet" href="login-styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="login-container">
+        <!-- Left Side - Branding -->
+        <div class="login-left">
+            <div class="logo-section">
+                <i class="fas fa-book-reader"></i>
+                <h1>GS KIBENGA</h1>
+                <p>Library Management System</p>
+            </div>
+            <div class="features">
+                <div class="feature-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Manage Books & Members</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Track Borrowing & Returns</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Generate Reports</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Role-Based Access Control</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side - Login Form -->
+        <div class="login-right">
+            <div class="login-form-container">
+                <div class="login-header">
+                    <h2>Welcome Back</h2>
+                    <p>Please login to your account</p>
+                </div>
+
+                <form id="loginForm" class="login-form">
+                    <div class="form-group">
+                        <label for="username">
+                            <i class="fas fa-user"></i> Username
+                        </label>
+                        <input type="text" id="username" placeholder="Enter your username" required autofocus>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">
+                            <i class="fas fa-lock"></i> Password
+                        </label>
+                        <div class="password-input">
+                            <input type="password" id="password" placeholder="Enter your password" required>
+                            <button type="button" class="toggle-password" onclick="togglePassword()">
+                                <i class="fas fa-eye" id="toggleIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="remember-me">
+                            <input type="checkbox" id="rememberMe">
+                            <span>Remember me</span>
+                        </label>
+                        <a href="#" class="forgot-password" onclick="showRecovery()">Forgot Password?</a>
+                    </div>
+
+                    <button type="submit" class="btn-login">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                </form>
+
+                <!-- Quick Login As Role -->
+                <div class="login-as-section">
+                    <h4><i class="fas fa-user-circle"></i> Quick Login As</h4>
+                    <div class="role-buttons">
+                        <button type="button" class="role-btn" onclick="loginAs('headteacher')">
+                            <i class="fas fa-chalkboard-teacher"></i>
+                            <span>Headteacher</span>
+                        </button>
+                        <button type="button" class="role-btn" onclick="loginAs('librarian')">
+                            <i class="fas fa-book"></i>
+                            <span>Librarian</span>
+                        </button>
+                        <button type="button" class="role-btn" onclick="loginAs('dos')">
+                            <i class="fas fa-user-tie"></i>
+                            <span>DOS</span>
+                        </button>
+                        <button type="button" class="role-btn" onclick="loginAs('accountant')">
+                            <i class="fas fa-calculator"></i>
+                            <span>Accountant</span>
+                        </button>
+                    </div>
+                    <p class="login-as-hint"><i class="fas fa-info-circle"></i> Click your role to auto-fill your credentials, then enter your password.</p>
+                </div>
+
+                <!-- Admin Settings Link -->
+                <div class="admin-settings-link">
+                    <button type="button" class="btn-settings" onclick="openSettings()">
+                        <i class="fas fa-cog"></i> System Settings (Admin Only)
+                    </button>
+                </div>
+            </div>
+
+            <div class="login-footer">
+                <p>&copy; 2024 GS KIBENGA. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="loginToast" class="toast"></div>
+
+    <!-- Password Recovery Modal -->
+    <div id="recoveryModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:none;align-items:center;justify-content:center;">
+        <div style="background:#fff;border-radius:1rem;padding:2rem;max-width:420px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+            <h3 style="color:#1e293b;margin-bottom:0.5rem;"><i class="fas fa-key" style="color:#2563eb;"></i> Password Recovery</h3>
+            <p style="color:#64748b;font-size:0.9rem;margin-bottom:1.5rem;">Enter your username to retrieve your password hint.</p>
+            <div style="margin-bottom:1rem;">
+                <label style="font-size:0.85rem;font-weight:600;color:#334155;">Username</label>
+                <input type="text" id="recoveryUsername" placeholder="Enter your username" style="width:100%;padding:0.75rem;border:2px solid #e2e8f0;border-radius:0.5rem;margin-top:0.4rem;font-size:1rem;box-sizing:border-box;">
+            </div>
+            <div id="recoveryResult" style="margin-bottom:1rem;"></div>
+            <div style="display:flex;gap:0.75rem;">
+                <button onclick="doRecovery()" style="flex:1;padding:0.75rem;background:#2563eb;color:#fff;border:none;border-radius:0.5rem;font-weight:600;cursor:pointer;"><i class="fas fa-search"></i> Find Account</button>
+                <button onclick="hideRecovery()" style="padding:0.75rem 1rem;background:#e2e8f0;border:none;border-radius:0.5rem;cursor:pointer;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;align-items:center;justify-content:center;">
+        <div style="background:#fff;border-radius:1.2rem;padding:0;max-width:600px;width:95%;box-shadow:0 20px 60px rgba(0,0,0,0.4);overflow:hidden;max-height:90vh;display:flex;flex-direction:column;">
+            <!-- Settings Header -->
+            <div style="background:linear-gradient(135deg,#1e293b,#0f172a);color:#fff;padding:1.5rem 2rem;display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <i class="fas fa-cog" style="font-size:1.5rem;color:#2563eb;"></i>
+                    <div>
+                        <h3 style="margin:0;font-size:1.2rem;">System Settings</h3>
+                        <p style="margin:0;font-size:0.8rem;color:#94a3b8;">Manage user accounts &amp; credentials</p>
+                    </div>
+                </div>
+                <button onclick="closeSettings()" style="background:rgba(255,255,255,0.1);border:none;color:#fff;border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Admin Auth -->
+            <div id="settingsAuthSection" style="padding:2rem;overflow-y:auto;">
+                <div style="text-align:center;margin-bottom:1.5rem;">
+                    <i class="fas fa-shield-alt" style="font-size:3rem;color:#2563eb;"></i>
+                    <h4 style="color:#1e293b;margin:0.5rem 0 0.25rem;">Admin Verification Required</h4>
+                    <p style="color:#64748b;font-size:0.9rem;">Enter headteacher credentials to access settings</p>
+                </div>
+                <div style="max-width:300px;margin:0 auto;">
+                    <div style="margin-bottom:1rem;">
+                        <label style="font-size:0.85rem;font-weight:600;color:#334155;display:block;margin-bottom:0.4rem;"><i class="fas fa-user" style="color:#2563eb;"></i> Username</label>
+                        <input type="text" id="settingsAdminUser" placeholder="Admin username" style="width:100%;padding:0.75rem;border:2px solid #e2e8f0;border-radius:0.5rem;font-size:0.95rem;box-sizing:border-box;">
+                    </div>
+                    <div style="margin-bottom:1.25rem;">
+                        <label style="font-size:0.85rem;font-weight:600;color:#334155;display:block;margin-bottom:0.4rem;"><i class="fas fa-lock" style="color:#2563eb;"></i> Password</label>
+                        <input type="password" id="settingsAdminPass" placeholder="Admin password" style="width:100%;padding:0.75rem;border:2px solid #e2e8f0;border-radius:0.5rem;font-size:0.95rem;box-sizing:border-box;">
+                    </div>
+                    <div id="settingsAuthError" style="display:none;color:#ef4444;font-size:0.85rem;padding:0.5rem;background:#fef2f2;border-radius:0.4rem;margin-bottom:1rem;text-align:center;"></div>
+                    <button onclick="verifySettingsAdmin()" style="width:100%;padding:0.85rem;background:#2563eb;color:#fff;border:none;border-radius:0.5rem;font-weight:600;cursor:pointer;font-size:1rem;">
+                        <i class="fas fa-unlock"></i> Unlock Settings
+                    </button>
+                </div>
+            </div>
+
+            <!-- Settings Panel (hidden until admin verified) -->
+            <div id="settingsPanel" style="display:none;padding:2rem;overflow-y:auto;flex:1;">
+                <p style="color:#64748b;font-size:0.85rem;margin-bottom:1.5rem;text-align:center;">
+                    <i class="fas fa-info-circle"></i> Edit usernames, passwords, and full names for each account below.
+                </p>
+                <div id="userSettingsList"></div>
+
+                <!-- Admin Account Section -->
+                <div style="border:2px dashed #2563eb;border-radius:0.75rem;padding:1.25rem;margin-bottom:1rem;background:#eff6ff;">
+                    <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:1rem;">
+                        <div style="width:36px;height:36px;border-radius:50%;background:#2563eb;display:flex;align-items:center;justify-content:center;color:#fff;">
+                            <i class="fas fa-shield-alt" style="font-size:0.9rem;"></i>
+                        </div>
+                        <div>
+                            <strong style="color:#1e293b;font-size:1rem;">SYSTEM ADMIN</strong>
+                            <p style="margin:0;font-size:0.75rem;color:#64748b;">Change admin login credentials</p>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                        <div>
+                            <label style="font-size:0.78rem;font-weight:600;color:#64748b;display:block;margin-bottom:0.3rem;">Admin Username</label>
+                            <input type="text" id="set_admin_username" style="width:100%;padding:0.6rem;border:2px solid #bfdbfe;border-radius:0.4rem;font-size:0.85rem;box-sizing:border-box;">
+                        </div>
+                        <div>
+                            <label style="font-size:0.78rem;font-weight:600;color:#64748b;display:block;margin-bottom:0.3rem;">Admin Password</label>
+                            <input type="text" id="set_admin_password" style="width:100%;padding:0.6rem;border:2px solid #bfdbfe;border-radius:0.4rem;font-size:0.85rem;box-sizing:border-box;">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+                    <button onclick="saveAllSettings()" style="flex:1;padding:0.85rem;background:#10b981;color:#fff;border:none;border-radius:0.5rem;font-weight:600;cursor:pointer;font-size:1rem;">
+                        <i class="fas fa-save"></i> Save All Changes
+                    </button>
+                    <button onclick="closeSettings()" style="padding:0.85rem 1.25rem;background:#e2e8f0;border:none;border-radius:0.5rem;cursor:pointer;font-weight:600;">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="login.js"></script>
+</body>
+</html>
